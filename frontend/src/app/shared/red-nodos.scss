@@ -1,0 +1,190 @@
+// La red vive siempre sobre la consola oscura, en los dos temas.
+:host {
+  display: block;
+}
+
+.red {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.red__lienzo {
+  display: block;
+  width: 100%;
+  min-width: 46rem;
+  height: auto;
+  font-family: var(--fuente);
+}
+
+.red__punto {
+  fill: var(--consola-borde);
+}
+
+.red__columna {
+  fill: var(--consola-tenue);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+// ---------- Cables ----------
+.cable {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  opacity: 0.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tender 900ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  transition: opacity 180ms ease, stroke-width 180ms ease;
+}
+
+.cable--bajo {
+  stroke: var(--cable-bajo);
+}
+
+.cable--medio {
+  stroke: var(--cable-medio);
+}
+
+.cable--alto {
+  stroke: var(--cable-alto);
+}
+
+.cable--encendido {
+  opacity: 1;
+  stroke-width: 2.5;
+}
+
+.cable--apagado {
+  opacity: 0.08 !important;
+}
+
+// Pulso que recorre los cables de nivel alto: la única animación continua.
+.cable__flujo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-dasharray: 2 26;
+  opacity: 0.55;
+  animation: fluir 1.6s linear infinite;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+@keyframes tender {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fluir {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+// ---------- Nodos ----------
+.nodo {
+  cursor: pointer;
+  transition: opacity 180ms ease;
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible .nodo__cuerpo {
+    stroke: var(--imprenta);
+    stroke-width: 2;
+  }
+
+  &:hover .nodo__cuerpo {
+    fill: #262930;
+  }
+}
+
+.nodo--apagado {
+  opacity: 0.28;
+}
+
+.nodo__cuerpo {
+  fill: var(--consola-alta);
+  stroke: var(--consola-borde);
+  stroke-width: 1;
+  transition: fill 160ms ease;
+}
+
+.nodo__familia {
+  fill: var(--cable-area);
+}
+
+.nodo--bajo .nodo__familia {
+  fill: var(--cable-bajo);
+}
+
+.nodo--medio .nodo__familia {
+  fill: var(--cable-medio);
+}
+
+.nodo--alto .nodo__familia {
+  fill: var(--cable-alto);
+}
+
+.nodo__operador {
+  fill: var(--consola-tenue);
+  font-family: var(--fuente-nodo);
+  font-size: 10.5px;
+}
+
+.nodo__texto {
+  fill: var(--consola-texto);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.nodo__detalle {
+  fill: var(--consola-tenue);
+  font-size: 12px;
+}
+
+.nodo__cifra {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  fill: var(--consola-texto);
+}
+
+.nodo--alto .nodo__cifra {
+  fill: var(--cable-alto);
+}
+
+.nodo--medio .nodo__cifra {
+  fill: var(--cable-medio);
+}
+
+.nodo--bajo .nodo__cifra {
+  fill: var(--cable-bajo);
+}
+
+.nodo__conector {
+  fill: var(--consola);
+  stroke: var(--consola-tenue);
+  stroke-width: 1.5;
+}
+
+.red__nota {
+  margin-top: 0.75rem;
+  color: var(--consola-tenue);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cable {
+    stroke-dashoffset: 0;
+  }
+
+  .cable__flujo {
+    display: none;
+  }
+}

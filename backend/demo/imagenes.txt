@@ -1,0 +1,30 @@
+# Imágenes de ejemplo generadas con IA (Figma) para los riesgos de prueba.
+# Al arrancar, la API descarga las que falten en demo/imagenes/ con este nombre.
+# Los enlaces vencen entre el 1 y el 2/12/2026; las imágenes ya descargadas se quedan en la carpeta.
+piso-mojado-antes https://www.figma.com/api/mcp/asset/551d7087-c627-4490-8769-65a64e74ba9b.jpg
+piso-mojado-tratamiento https://www.figma.com/api/mcp/asset/a8664115-2433-4c16-9025-770f8275a5ca.jpg
+piso-mojado-despues https://www.figma.com/api/mcp/asset/0f1f453e-2d7e-4680-b2ff-ceceef8cde9b.jpg
+caida-de-objetos-antes https://www.figma.com/api/mcp/asset/d0b8674e-7b8a-4fed-ba55-6ada62b603e4.jpg
+caida-de-objetos-tratamiento https://www.figma.com/api/mcp/asset/624abae4-5e88-450e-8cba-f2f7f02725d3.jpg
+piso-resbaladizo-antes https://www.figma.com/api/mcp/asset/079fcd0d-82df-421d-bebf-bd09695f152e.jpg
+atrapamiento-en-prensa-hidraulica-antes https://www.figma.com/api/mcp/asset/1fb134d6-5185-48ea-b18f-3706199448b1.jpg
+atrapamiento-en-prensa-hidraulica-tratamiento https://www.figma.com/api/mcp/asset/45e83433-945c-4767-806c-340d12010788.jpg
+ruido-continuo-de-maquinaria-antes https://www.figma.com/api/mcp/asset/5a5a1c16-0172-428f-a713-52b8762d6312.jpg
+ruido-continuo-de-maquinaria-tratamiento https://www.figma.com/api/mcp/asset/ae87aea4-208d-4e1e-ac5a-bc9ba5b4b1cf.jpg
+ruido-continuo-de-maquinaria-despues https://www.figma.com/api/mcp/asset/51c61b16-383e-4900-9d3d-e5e3345ed5b2.jpg
+proyeccion-de-particulas-antes https://www.figma.com/api/mcp/asset/2434b93e-a422-4038-9306-a8e72693e3ed.jpg
+trabajo-en-altura-sin-arnes-antes https://www.figma.com/api/mcp/asset/02828455-dfd0-4444-8c91-1a0fcc00fb6d.jpg
+contacto-electrico-en-tableros-antes https://www.figma.com/api/mcp/asset/387ab33d-c5d7-477b-8ab8-c126c67e7d74.jpg
+contacto-electrico-en-tableros-tratamiento https://www.figma.com/api/mcp/asset/670fd6d0-1f81-4899-b6f2-c7cf9020c604.jpg
+derrame-de-aceite-lubricante-antes https://www.figma.com/api/mcp/asset/360cdf19-b05b-45ee-ac8d-d02cd1761b6b.jpg
+derrame-de-aceite-lubricante-tratamiento https://www.figma.com/api/mcp/asset/65e9c220-7c68-43c1-8136-66984afb7981.jpg
+derrame-de-aceite-lubricante-despues https://www.figma.com/api/mcp/asset/619c4c45-940c-407e-ae8c-7970020c1c2c.jpg
+# Fotos de los incidentes de ejemplo
+incidente-piso-mojado https://www.figma.com/api/mcp/asset/c6ebf9c2-612a-49dc-884d-0ba469448868.jpg
+incidente-caida-de-objetos https://www.figma.com/api/mcp/asset/2f256408-1509-4701-a7c0-8d8d4d8d7653.jpg
+incidente-piso-resbaladizo https://www.figma.com/api/mcp/asset/f0931af3-39b1-4166-8160-eb6c0e7d3375.jpg
+incidente-atrapamiento-en-prensa-hidraulica https://www.figma.com/api/mcp/asset/8153368a-b78d-44be-bd8a-198b7aed9ea2.jpg
+incidente-proyeccion-de-particulas https://www.figma.com/api/mcp/asset/cf72518d-1d44-48ec-8a2d-50ec10506882.jpg
+incidente-trabajo-en-altura-sin-arnes https://www.figma.com/api/mcp/asset/8d039411-fcda-43df-80f2-2e3211f73afd.jpg
+incidente-contacto-electrico-en-tableros https://www.figma.com/api/mcp/asset/4eadfe52-494e-4400-8171-2ffb93f9aedc.jpg
+incidente-derrame-de-aceite-lubricante https://www.figma.com/api/mcp/asset/cddf7cfe-971f-48ed-9a0e-2f14aa4babb0.jpg

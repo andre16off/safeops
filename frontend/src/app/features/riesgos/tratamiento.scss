@@ -1,0 +1,397 @@
+@use '../../../styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+.tratamiento__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espacio-3;
+}
+
+.tratamiento__ayuda {
+  margin-top: $espacio-3;
+  color: var(--acero);
+  font-size: 0.9375rem;
+}
+
+// ---------- Pasos: tres nodos unidos por un cable ----------
+.pasos {
+  list-style: none;
+  margin: $espacio-5 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.paso {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: $espacio-2;
+  text-align: center;
+
+  // El cable hacia el paso siguiente.
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    left: calc(50% + 1.25rem);
+    right: calc(-50% + 1.25rem);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--regla);
+  }
+
+  &.paso--hecho:not(:last-child)::after {
+    background: var(--imprenta);
+  }
+}
+
+.paso__nodo {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 2px solid var(--regla);
+  background: var(--papel);
+  color: var(--acero);
+  font-size: 0.875rem;
+  font-weight: 600;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.paso__nombre {
+  color: var(--acero);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.paso--hecho .paso__nodo {
+  border-color: var(--imprenta);
+  background: var(--imprenta);
+  color: #fff;
+}
+
+.paso--actual {
+  .paso__nodo {
+    border-color: var(--imprenta);
+    color: var(--imprenta);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--imprenta) 16%, transparent);
+  }
+
+  .paso__nombre {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+}
+
+// El estado final, cerrado: el nodo se llena de verde.
+.paso--actual:last-child .paso__nodo {
+  border-color: var(--bajo);
+  background: var(--bajo);
+  color: #fff;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--bajo) 18%, transparent);
+}
+
+// ---------- Responsable y plazo ----------
+.asignacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $espacio-2 $espacio-5;
+  margin-top: $espacio-5;
+  padding: $espacio-3 $espacio-4;
+  border-radius: $radio-campo;
+  background: var(--papel-hundido);
+  font-size: 0.9375rem;
+  color: var(--acero);
+
+  strong {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+}
+
+.asignacion__plazo {
+  margin-left: $espacio-2;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+// Plazo vencido: el bloque se tiñe del rojo de nivel alto.
+.asignacion--vencida {
+  background: var(--alto-suave);
+  color: var(--alto);
+
+  strong,
+  .asignacion__plazo {
+    color: var(--alto);
+  }
+}
+
+.asignar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $espacio-3;
+}
+
+// ---------- Antes y después ----------
+.comparacion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $espacio-3;
+  margin-top: $espacio-5;
+
+  figure {
+    margin: 0;
+    position: relative;
+  }
+
+  figcaption {
+    position: absolute;
+    left: $espacio-3;
+    bottom: $espacio-3;
+    padding: 0.125rem 0.625rem;
+    border-radius: $radio-pildora;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+}
+
+.comparacion__foto {
+  aspect-ratio: 4 / 3;
+  border-radius: $radio-tarjeta;
+  overflow: hidden;
+  background: var(--papel-hundido);
+}
+
+// ---------- Historial ----------
+.historial__titulo {
+  margin: $espacio-6 0 $espacio-3;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.historial {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.evento {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  gap: $espacio-3 $espacio-4;
+  padding-bottom: $espacio-5;
+
+  // Línea que une los eventos.
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(0.5rem - 1px);
+    top: 1.25rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--regla-suave);
+  }
+}
+
+.evento__punto {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 0.3rem 0 0 0.125rem;
+  border-radius: 50%;
+  border: 2px solid var(--imprenta);
+  background: var(--papel);
+}
+
+.evento--reabierto .evento__punto {
+  border-color: var(--alto);
+  background: var(--alto);
+}
+
+.evento--cierre .evento__punto {
+  border-color: var(--bajo);
+  background: var(--bajo);
+}
+
+.evento__titulo {
+  font-weight: 600;
+}
+
+.evento__meta {
+  color: var(--acero);
+  font-size: 0.8125rem;
+}
+
+.evento__nota {
+  margin-top: $espacio-2;
+  max-width: 52ch;
+}
+
+.evento__foto {
+  width: 7.5rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--papel-hundido);
+}
+
+// ---------- Diálogo ----------
+.dialogo {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: $espacio-6;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: var(--sombra);
+
+  &[open] {
+    animation: abrir 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
+.dialogo__riesgo {
+  margin: $espacio-1 0 $espacio-3;
+  color: var(--acero);
+}
+
+.dialogo__acciones {
+  justify-content: flex-end;
+}
+
+.evidencia {
+  display: grid;
+  gap: $espacio-2;
+}
+
+.evidencia__etiqueta {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.evidencia__vacia {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: $espacio-2;
+  aspect-ratio: 16 / 9;
+  border: 1.5px dashed var(--regla);
+  border-radius: $radio-tarjeta;
+  background: var(--papel-hundido);
+  color: var(--enlace);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+
+  &:hover {
+    border-color: var(--imprenta);
+  }
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+}
+
+.evidencia--falta .evidencia__vacia {
+  border-color: var(--alto);
+}
+
+.evidencia__entrada:focus-visible + * ,
+.evidencia__entrada:focus-visible {
+  outline: none;
+}
+
+.evidencia:has(.evidencia__entrada:focus-visible) .evidencia__vacia {
+  box-shadow: var(--anillo);
+}
+
+.evidencia__imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: $radio-tarjeta;
+}
+
+.evidencia__entrada {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@include hasta-movil {
+  .asignar {
+    grid-template-columns: 1fr;
+  }
+
+  .evento {
+    grid-template-columns: 1rem minmax(0, 1fr);
+  }
+
+  .evento__foto {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .dialogo {
+    padding: $espacio-5 $espacio-4;
+  }
+}
+
+@media print {
+  .dialogo {
+    display: none;
+  }
+
+  .comparacion__foto,
+  .evento__foto {
+    break-inside: avoid;
+  }
+}

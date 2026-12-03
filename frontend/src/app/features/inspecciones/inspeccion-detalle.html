@@ -1,0 +1,41 @@
+<a class="pagina__volver" routerLink="/inspecciones">Inspecciones</a>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (inspeccion(); as i) {
+  <header class="pagina__encabezado">
+    <div>
+      <h1>Inspección de {{ i.area.nombre }}</h1>
+      <p class="pagina__descripcion">{{ i.fecha | date: "d 'de' MMMM 'de' y, HH:mm" }}, por {{ i.inspector }}</p>
+    </div>
+    <span class="cumplimiento cumplimiento--grande" [class]="'cumplimiento cumplimiento--grande cumplimiento--' + nivelCumplimiento(i)">
+      <span class="cumplimiento__cifra">{{ i.cumplimiento }}&nbsp;%</span>
+      <span class="cumplimiento__texto">cumplimiento</span>
+    </span>
+  </header>
+
+  @if (i.observaciones) {
+    <p class="panel observaciones">{{ i.observaciones }}</p>
+  }
+
+  <ol class="resultados panel">
+    @for (item of i.items; track item.id) {
+      <li class="resultado" [class]="'resultado resultado--' + item.respuesta.toLowerCase()">
+        <span class="resultado__respuesta">{{ textoRespuesta[item.respuesta] }}</span>
+        <div>
+          <p class="resultado__pregunta">{{ item.pregunta }}</p>
+          @if (item.comentario) {
+            <p class="resultado__comentario">{{ item.comentario }}</p>
+          }
+          @if (item.riesgoId) {
+            <a class="enlace" [routerLink]="['/riesgos', item.riesgoId]">
+              {{ item.riesgoNuevo ? 'Ver el riesgo creado' : 'Ya estaba registrado: ver el riesgo' }}
+            </a>
+          }
+        </div>
+      </li>
+    }
+  </ol>
+}

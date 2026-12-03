@@ -1,0 +1,134 @@
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p role="status">Cargando panorama…</p>
+} @else if (!error() && totalRiesgos() === 0) {
+  <header class="pagina__encabezado">
+    <h1>Panorama de riesgos</h1>
+  </header>
+  <div class="vacio">
+    <strong>Todavía no hay riesgos registrados</strong>
+    Entra a un área y registra el primero para ver aquí la red de riesgos.
+    <div><a class="boton boton--primario" routerLink="/areas">Ir a áreas</a></div>
+  </div>
+} @else if (!error()) {
+  <!-- La consola: el momento oscuro, al estilo de una red de TouchDesigner. -->
+  <section class="consola" aria-labelledby="titulo-inicio">
+    <div class="consola__cabeza">
+      <h1 id="titulo-inicio">Panorama de riesgos</h1>
+      <p class="consola__resumen">
+        {{ totalRiesgos() }} {{ totalRiesgos() === 1 ? 'riesgo' : 'riesgos' }} en {{ totalAreas() }}
+        {{ totalAreas() === 1 ? 'área' : 'áreas' }}.
+        @if (altosAbiertos() > 0) {
+          <span class="consola__alerta">{{ altosAbiertos() }} de nivel alto {{ altosAbiertos() === 1 ? 'sigue' : 'siguen' }} sin cerrar.</span>
+        } @else {
+          Ningún riesgo alto pendiente.
+        }
+        @if (vencidos() > 0) {
+          <a class="consola__vencidos" routerLink="/riesgos">{{ vencidos() }} {{ vencidos() === 1 ? 'tratamiento tiene' : 'tratamientos tienen' }} el plazo vencido.</a>
+        }
+      </p>
+    </div>
+    <app-red-nodos [areas]="areas()" [riesgos]="riesgos()" />
+    <p class="consola__ayuda">Pasa el puntero por un nodo para seguir sus cables. Haz clic para abrirlo.</p>
+  </section>
+
+  <div class="bloques">
+    <section class="panel bloque bloque--avance" aria-labelledby="titulo-avance">
+      <div class="avance__cabeza">
+        <div>
+          <h2 id="titulo-avance">Avance del tratamiento</h2>
+          <p class="panel__ayuda">Cuántos riesgos de cada nivel siguen abiertos, están en tratamiento o ya se cerraron.</p>
+        </div>
+        <p class="avance__total">
+          <span class="avance__porcentaje">{{ porcentajeCerrados() }}&nbsp;%</span>
+          <span>{{ cerrados() }} de {{ totalRiesgos() }} cerrados</span>
+        </p>
+      </div>
+
+      <ul class="leyenda" aria-label="Estados">
+        @for (e of estados; track e) {
+          <li><span class="leyenda__color" [class]="'leyenda__color tramo--' + e.toLowerCase().replace('_', '-')"></span>{{ etiquetaEstado[e] }}</li>
+        }
+      </ul>
+
+      <ul class="avance__filas">
+        @for (a of avance(); track a.nivel) {
+          <li class="avance__fila">
+            <span class="avance__nivel"><app-nivel-insignia [nivel]="a.nivel" /></span>
+            <div class="pista" role="img" [attr.aria-label]="etiquetaNivel[a.nivel] + ': ' + detalleAvance(a)">
+              @for (e of estados; track e) {
+                @if (a.conteo[e]) {
+                  <span
+                    [class]="'tramo tramo--' + e.toLowerCase().replace('_', '-')"
+                    [style.width]="tramo(a.conteo[e], a.total)"
+                    [title]="etiquetaEstado[e] + ': ' + a.conteo[e]"
+                  ></span>
+                }
+              }
+            </div>
+            <span class="avance__detalle">{{ detalleAvance(a) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel bloque bloque--matriz" aria-labelledby="titulo-matriz">
+      <h2 id="titulo-matriz">Dónde se concentran</h2>
+      <p class="panel__ayuda">Riesgos en cada combinación de probabilidad e impacto.</p>
+      <app-matriz-riesgo [conteos]="porCelda()" />
+    </section>
+
+    <section class="panel bloque bloque--areas" aria-labelledby="titulo-areas">
+      <h2 id="titulo-areas">Riesgos por área</h2>
+      <ul class="leyenda" aria-label="Niveles">
+        @for (n of niveles; track n) {
+          <li><span class="leyenda__color" [class]="'leyenda__color segmento--' + n.toLowerCase()"></span>{{ etiquetaNivel[n] }}</li>
+        }
+      </ul>
+
+      <ul class="barras">
+        @for (a of porArea(); track a.area.id) {
+          <li class="barra">
+            <a class="enlace barra__nombre" [routerLink]="['/areas', a.area.id, 'riesgos']">{{ a.area.nombre }}</a>
+            <span class="barra__total">{{ a.total }}</span>
+            <div class="pista" role="img" [attr.aria-label]="a.area.nombre + ': ' + detalle(a)">
+              @if (a.alto) {
+                <span class="segmento segmento--alto" [style.width]="ancho(a.alto)" [title]="'Alto: ' + a.alto"></span>
+              }
+              @if (a.medio) {
+                <span class="segmento segmento--medio" [style.width]="ancho(a.medio)" [title]="'Medio: ' + a.medio"></span>
+              }
+              @if (a.bajo) {
+                <span class="segmento segmento--bajo" [style.width]="ancho(a.bajo)" [title]="'Bajo: ' + a.bajo"></span>
+              }
+            </div>
+            <span class="barra__detalle">{{ detalle(a) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel bloque bloque--altos" aria-labelledby="titulo-altos">
+      <h2 id="titulo-altos">Riesgos altos sin cerrar</h2>
+      @if (altos().length === 0) {
+        <p class="panel__ayuda">No hay riesgos de nivel alto pendientes.</p>
+      } @else {
+        <p class="panel__ayuda">Los de mayor probabilidad por impacto, primero.</p>
+        <ul class="altos">
+          @for (r of altos(); track r.id) {
+            <li>
+              <a class="altos__enlace" [routerLink]="['/riesgos', r.id]">
+                <span class="altos__peligro">{{ r.peligro }}</span>
+                <span class="altos__area">{{ r.area.nombre }}</span>
+              </a>
+              <span class="altos__producto">{{ r.probabilidad * r.impacto }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}

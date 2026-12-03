@@ -1,0 +1,162 @@
+@use '../../../styles/tokens' as *;
+
+// Acceso: la consola oscura ocupa toda la pantalla; el formulario es el único
+// bloque claro, como un panel abierto encima de la red.
+:host {
+  display: block;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 1px 1px, var(--consola-borde) 1px, transparent 0) 0 0 / 22px 22px,
+    var(--consola);
+}
+
+.acceso {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 26rem);
+  justify-content: center;
+  align-items: center;
+  gap: $espacio-8;
+  padding: $espacio-7 $espacio-5;
+}
+
+.acceso__tema {
+  position: absolute;
+  top: $espacio-4;
+  right: $espacio-4;
+  color: var(--consola-texto);
+}
+
+// Lado de la marca: textos claros sobre la consola, con la paleta local oscura.
+.acceso__marca {
+  --tinta: var(--consola-texto);
+  --acero: var(--consola-tenue);
+  --papel: var(--consola-alta);
+  --bajo-suave: #183a24;
+  --medio-suave: #3d2c0f;
+  --alto-suave: #43191a;
+  --bajo: var(--cable-bajo);
+  --medio-fuerte: var(--cable-medio);
+  --alto: var(--cable-alto);
+  --sobre-nivel: #111;
+
+  color: var(--consola-texto);
+
+  h1 {
+    margin-top: $espacio-5;
+    color: var(--consola-texto);
+    font-size: clamp(3rem, 7vw, 4.5rem);
+    letter-spacing: -0.045em;
+  }
+}
+
+.acceso__logo {
+  width: 3rem;
+  height: 3rem;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: var(--consola-tenue);
+    stroke-width: 1.4;
+  }
+
+  circle {
+    fill: var(--consola-texto);
+  }
+
+  .acceso__logo-medio {
+    fill: var(--cable-medio);
+  }
+
+  .acceso__logo-alto {
+    fill: var(--cable-alto);
+  }
+}
+
+.acceso__lema {
+  margin-top: $espacio-3;
+  max-width: 30ch;
+  color: var(--consola-tenue);
+  font-size: 1.3125rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.acceso__matriz {
+  margin-top: $espacio-7;
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: $espacio-5;
+  align-items: center;
+
+  h2 {
+    grid-column: 1 / -1;
+    color: var(--consola-texto);
+    font-size: 1.0625rem;
+  }
+
+  p {
+    color: var(--consola-tenue);
+    font-size: 0.875rem;
+    max-width: 34ch;
+  }
+
+  strong {
+    color: var(--consola-texto);
+    font-weight: 500;
+  }
+
+  // Lista de roles (registro): una sola columna.
+  &:has(h2) {
+    grid-template-columns: 1fr;
+    gap: $espacio-2;
+  }
+}
+
+.acceso__formulario {
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 1.75rem;
+  padding: $espacio-7 $espacio-6 $espacio-6;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+
+  h2 {
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+    margin-bottom: $espacio-5;
+  }
+
+  .formulario__acciones .boton {
+    width: 100%;
+    min-height: 2.875rem;
+    font-size: 1.0625rem;
+  }
+}
+
+.acceso__alterno {
+  margin-top: $espacio-5;
+  color: var(--acero);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+@media (max-width: 60rem) {
+  .acceso {
+    grid-template-columns: minmax(0, 28rem);
+    gap: $espacio-6;
+    padding: $espacio-7 $espacio-4;
+  }
+
+  .acceso__matriz {
+    display: none;
+  }
+}
+
+@include hasta-movil {
+  .acceso__formulario {
+    padding: $espacio-6 $espacio-4 $espacio-5;
+    border-radius: $radio-bloque;
+  }
+}

@@ -1,0 +1,188 @@
+@let r = riesgo();
+<section class="panel tratamiento" aria-labelledby="titulo-tratamiento">
+  <div class="tratamiento__cabeza">
+    <h2 id="titulo-tratamiento">Tratamiento</h2>
+    @if (siguiente(); as a) {
+      @if (auth.puedeEscribir()) {
+        <button type="button" class="boton boton--primario" (click)="abrir(a)">{{ acciones[a].boton }}</button>
+      }
+    }
+  </div>
+
+  <!-- Los tres estados como nodos unidos por un cable. -->
+  <ol class="pasos" [attr.aria-label]="'Estado actual: ' + etiquetaEstado[estado()]">
+    @for (e of estados; track e; let i = $index) {
+      <li
+        class="paso"
+        [class.paso--hecho]="pasoHecho(e)"
+        [class.paso--actual]="e === estado()"
+        [attr.aria-current]="e === estado() ? 'step' : null"
+      >
+        <span class="paso__nodo" aria-hidden="true">
+          @if (pasoHecho(e) || (e === 'CERRADO' && e === estado())) {
+            <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+          } @else {
+            {{ i + 1 }}
+          }
+        </span>
+        <span class="paso__nombre">{{ etiquetaEstado[e] }}</span>
+      </li>
+    }
+  </ol>
+
+  @if (estado() === 'EN_TRATAMIENTO' && r.responsable) {
+    <div class="asignacion" [class.asignacion--vencida]="r.vencido">
+      <span>Responsable <strong>{{ r.responsable }}</strong></span>
+      @if (r.fechaLimite) {
+        <span>
+          Plazo {{ r.fechaLimite | date: "d 'de' MMMM" }}
+          <span class="asignacion__plazo">{{ textoPlazo(r.fechaLimite) }}</span>
+        </span>
+      }
+    </div>
+  }
+
+  @if (estado() === 'ABIERTO' && auth.puedeEscribir()) {
+    <p class="tratamiento__ayuda">Para iniciar el tratamiento sube una foto que muestre que ya se está atendiendo.</p>
+  } @else if (estado() === 'EN_TRATAMIENTO' && auth.puedeEscribir()) {
+    <p class="tratamiento__ayuda">Cuando esté solucionado, ciérralo con una foto de cómo quedó.</p>
+  }
+
+  <!-- Antes y ahora: la foto del reporte frente a la del último paso. -->
+  @if (r.tieneFoto && estado() !== 'ABIERTO' && ultimoPaso(); as paso) {
+    <div class="comparacion">
+      <figure>
+        <app-foto-riesgo class="comparacion__foto" [riesgoId]="r.id" [alt]="'Situación reportada: ' + r.peligro" />
+        <figcaption>Antes</figcaption>
+      </figure>
+      <figure>
+        <app-foto-riesgo class="comparacion__foto" [seguimientoId]="paso.id" [alt]="titulo(paso) + ': ' + r.peligro" />
+        <figcaption>{{ paso.estadoNuevo === 'CERRADO' ? 'Después' : 'En tratamiento' }}</figcaption>
+      </figure>
+    </div>
+  }
+
+  <h3 class="historial__titulo">Historial</h3>
+  <ol class="historial">
+    <li class="evento">
+      <span class="evento__punto" aria-hidden="true"></span>
+      <div class="evento__texto">
+        <p class="evento__titulo">Riesgo reportado</p>
+        <p class="evento__meta">
+          {{ r.reportadoPor ?? 'Registro anterior' }}{{ r.registradoEn ? ', ' + (r.registradoEn | date: "d 'de' MMMM, HH:mm") : '' }}
+        </p>
+      </div>
+      @if (r.tieneFoto && (estado() === 'ABIERTO' || !ultimoPaso())) {
+        <app-foto-riesgo class="evento__foto" [riesgoId]="r.id" [alt]="'Situación reportada: ' + r.peligro" />
+      }
+    </li>
+    @for (paso of historial(); track paso.id) {
+      <li
+        class="evento"
+        [class.evento--cierre]="paso.estadoNuevo === 'CERRADO'"
+        [class.evento--reabierto]="paso.estadoNuevo === 'ABIERTO'"
+      >
+        <span class="evento__punto" aria-hidden="true"></span>
+        <div class="evento__texto">
+          <p class="evento__titulo">{{ titulo(paso) }}</p>
+          <p class="evento__meta">
+            {{ paso.usuario }}{{ paso.fecha ? ', ' + (paso.fecha | date: "d 'de' MMMM, HH:mm") : '' }}
+          </p>
+          <p class="evento__nota">{{ paso.nota }}</p>
+        </div>
+        @if (paso.tieneFoto) {
+          <app-foto-riesgo class="evento__foto" [seguimientoId]="paso.id" [alt]="'Evidencia: ' + titulo(paso)" />
+        }
+      </li>
+    }
+  </ol>
+  @if (!cargando() && historial().length === 0 && estado() !== 'ABIERTO') {
+    <p class="tratamiento__ayuda">Este riesgo cambió de estado antes de que existiera el historial.</p>
+  }
+</section>
+
+<dialog #dialogo class="dialogo" (close)="alCerrarDialogo()" aria-labelledby="titulo-dialogo">
+  @if (accion(); as a) {
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      <h2 id="titulo-dialogo">{{ acciones[a].titulo }}</h2>
+      <p class="dialogo__riesgo">{{ r.peligro }}, {{ r.area.nombre }}</p>
+
+      @if (error()) {
+        <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="evidencia" [class.evidencia--falta]="faltaFoto()">
+        <span class="evidencia__etiqueta">{{ acciones[a].foto }}</span>
+        @if (vistaPrevia(); as src) {
+          <img class="evidencia__imagen" [src]="src" alt="Foto de evidencia elegida" />
+        } @else {
+          <label class="evidencia__vacia" for="evidencia">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h3l1.5-2h7L17 7h3v12H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            {{ procesandoFoto() ? 'Procesando…' : 'Elegir foto' }}
+          </label>
+        }
+        <div class="acciones">
+          @if (vistaPrevia()) {
+            <label class="boton boton--chico" for="evidencia">Cambiar foto</label>
+          }
+        </div>
+        <input id="evidencia" class="evidencia__entrada" type="file" accept="image/*" (change)="elegirFoto($event)" />
+        @if (faltaFoto()) {
+          <p class="campo__error">La foto de evidencia es obligatoria.</p>
+        }
+      </div>
+
+      @if (a === 'tratamiento') {
+        <div class="asignar">
+          <div class="campo">
+            <label for="responsable">Responsable</label>
+            <select id="responsable" formControlName="responsable" [attr.aria-invalid]="!!errorAsignacion('responsable')">
+              @if (responsables().length === 0) {
+                <option [value]="formulario.controls.responsable.value">{{ formulario.controls.responsable.value }}</option>
+              }
+              @for (u of responsables(); track u.nombreUsuario) {
+                <option [value]="u.nombreUsuario">{{ u.nombreUsuario }}</option>
+              }
+            </select>
+            @if (errorAsignacion('responsable'); as mensaje) {
+              <p class="campo__error">{{ mensaje }}</p>
+            }
+          </div>
+          <div class="campo">
+            <label for="fecha-limite">Fecha límite</label>
+            <input id="fecha-limite" type="date" formControlName="fechaLimite" [min]="hoy" [attr.aria-invalid]="!!errorAsignacion('fechaLimite')" />
+            @if (errorAsignacion('fechaLimite'); as mensaje) {
+              <p class="campo__error">{{ mensaje }}</p>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="campo">
+        <label for="nota">{{ acciones[a].nota }}</label>
+        <textarea
+          id="nota"
+          formControlName="nota"
+          maxlength="500"
+          rows="3"
+          [attr.aria-invalid]="!!errorNota()"
+          aria-describedby="ayuda-nota error-nota"
+        ></textarea>
+        <p class="campo__ayuda" id="ayuda-nota">{{ acciones[a].ayuda }}</p>
+        @if (errorNota(); as mensaje) {
+          <p class="campo__error" id="error-nota">{{ mensaje }}</p>
+        }
+      </div>
+
+      <div class="formulario__acciones dialogo__acciones">
+        <button type="button" class="boton" (click)="cerrarDialogo()">Cancelar</button>
+        <button type="submit" class="boton boton--primario" [disabled]="enviando() || procesandoFoto()">
+          {{ enviando() ? 'Guardando…' : acciones[a].boton }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

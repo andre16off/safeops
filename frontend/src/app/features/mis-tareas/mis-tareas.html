@@ -1,0 +1,77 @@
+<header class="pagina__encabezado">
+  <div>
+    <h1>Mis tareas</h1>
+    @if (!cargando() && !error()) {
+      <p class="pagina__descripcion">
+        @if (total() === 0) {
+          No tienes nada pendiente.
+        } @else {
+          {{ total() }} {{ total() === 1 ? 'tarea pendiente' : 'tareas pendientes' }}@if (vencidas() > 0) {<span class="vencidas">, {{ vencidas() }} {{ vencidas() === 1 ? 'vencida' : 'vencidas' }}</span>}.
+        }
+      </p>
+    }
+  </div>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p role="status">Cargando tus tareas…</p>
+} @else if (!error()) {
+  <section class="grupo" aria-labelledby="titulo-tratamientos">
+    <h2 id="titulo-tratamientos">Tratamientos a mi cargo</h2>
+    @if (tratamientos().length === 0) {
+      <p class="grupo__vacio">No tienes tratamientos asignados.</p>
+    } @else {
+      <ul class="tareas">
+        @for (r of tratamientos(); track r.id) {
+          <li>
+            <a class="tarea" [class]="'tarea tarea--' + urgencia(r.fechaLimite)" [routerLink]="['/riesgos', r.id]">
+              <span class="tarea__plazo">
+                @if (r.fechaLimite) {
+                  <span class="tarea__dia">{{ r.fechaLimite | date: 'd' }}</span>
+                  <span class="tarea__mes">{{ r.fechaLimite | date: 'MMM' }}</span>
+                }
+              </span>
+              <span class="tarea__texto">
+                <span class="tarea__titulo">{{ r.peligro }}</span>
+                <span class="tarea__meta">{{ r.area.nombre }}{{ r.fechaLimite ? ', ' + textoPlazo(r.fechaLimite).toLowerCase() : '' }}</span>
+              </span>
+              <app-nivel-insignia [nivel]="r.nivel" />
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="grupo" aria-labelledby="titulo-preventivas">
+    <h2 id="titulo-preventivas">Acciones preventivas</h2>
+    @if (preventivas().length === 0) {
+      <p class="grupo__vacio">No tienes acciones preventivas pendientes.</p>
+    } @else {
+      <ul class="tareas">
+        @for (p of preventivas(); track p.id) {
+          <li class="tarea" [class]="'tarea tarea--' + urgencia(p.fechaLimite)">
+            <button
+              type="button"
+              class="tarea__check"
+              [disabled]="completando() === p.id"
+              [attr.aria-label]="'Marcar como completada: ' + p.descripcion"
+              title="Marcar como completada"
+              (click)="completar(p)"
+            ></button>
+            <span class="tarea__texto">
+              <span class="tarea__titulo">{{ p.descripcion }}</span>
+              <span class="tarea__meta">
+                <a class="enlace" [routerLink]="['/riesgos', p.riesgoId]">{{ p.riesgoPeligro }}</a>{{ p.fechaLimite ? ', ' + textoPlazo(p.fechaLimite).toLowerCase() : '' }}
+              </span>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

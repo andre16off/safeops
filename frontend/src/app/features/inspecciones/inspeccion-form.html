@@ -1,0 +1,104 @@
+<a class="pagina__volver" routerLink="/inspecciones">Inspecciones</a>
+
+<header class="pagina__encabezado">
+  <div>
+    <h1>Nueva inspección</h1>
+    <p class="pagina__descripcion">Responde cada punto. Si algo no cumple, describe lo que viste y agrega una foto.</p>
+  </div>
+</header>
+
+<div class="checklist">
+  <div class="checklist__principal">
+    <div class="campo checklist__area">
+      <label for="area">Área inspeccionada</label>
+      <select id="area" (change)="areaId.set(+$any($event.target).value || null)"
+        [attr.aria-invalid]="intentado() && areaId() === null">
+        <option value="" [selected]="areaId() === null" disabled>Elige un área</option>
+        @for (a of areas(); track a.id) {
+          <option [value]="a.id">{{ a.nombre }} ({{ a.ubicacion }})</option>
+        }
+      </select>
+    </div>
+
+    <ol class="preguntas">
+      @for (p of preguntas(); track p.orden) {
+        @let r = respuestas()[p.orden];
+        <li class="pregunta" [class.pregunta--no]="r?.valor === 'NO'" [class.pregunta--falta]="intentado() && !r?.valor">
+          <div class="pregunta__cabeza">
+            <span class="pregunta__numero" aria-hidden="true">{{ p.orden }}</span>
+            <p class="pregunta__texto" [id]="'pregunta-' + p.orden">{{ p.pregunta }}</p>
+          </div>
+          <div class="opciones" role="radiogroup" [attr.aria-labelledby]="'pregunta-' + p.orden">
+            @for (o of opciones; track o.valor) {
+              <label class="opcion" [class]="'opcion opcion--' + o.valor.toLowerCase()">
+                <input
+                  type="radio"
+                  [name]="'pregunta-' + p.orden"
+                  [value]="o.valor"
+                  [checked]="r?.valor === o.valor"
+                  (change)="responder(p.orden, o.valor)"
+                />
+                {{ o.texto }}
+              </label>
+            }
+          </div>
+
+          @if (r?.valor === 'NO') {
+            <div class="hallazgo">
+              <p class="hallazgo__aviso">
+                Se registrará el riesgo <strong>{{ p.peligro }}</strong> (nivel {{ nivel(p) }}), salvo que ya haya uno igual abierto en el área.
+              </p>
+              <div class="campo">
+                <label [for]="'comentario-' + p.orden">Qué viste</label>
+                <input
+                  [id]="'comentario-' + p.orden"
+                  type="text"
+                  maxlength="300"
+                  [value]="r.comentario"
+                  (input)="comentar(p.orden, $any($event.target).value)"
+                  placeholder="Por ejemplo: el extintor del pasillo 2 venció en agosto"
+                />
+              </div>
+              <div class="hallazgo__foto">
+                @if (r.vistaPrevia; as src) {
+                  <img [src]="src" alt="Foto del hallazgo" />
+                }
+                <label class="boton boton--chico" [for]="'foto-' + p.orden">{{ r.vistaPrevia ? 'Cambiar foto' : 'Agregar foto' }}</label>
+                <input [id]="'foto-' + p.orden" class="oculto" type="file" accept="image/*" (change)="elegirFoto(p.orden, $event)" />
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+
+    <div class="campo">
+      <label for="observaciones">Observaciones generales (opcional)</label>
+      <textarea id="observaciones" rows="3" maxlength="500" [value]="observaciones()"
+        (input)="observaciones.set($any($event.target).value)"></textarea>
+    </div>
+  </div>
+
+  <!-- Resumen fijo al costado, como el total de un carrito. -->
+  <aside class="resumen" aria-label="Resumen de la inspección">
+    <p class="resumen__progreso">
+      <span class="resumen__cifra">{{ respondidas() }}</span> de {{ preguntas().length }} respondidas
+    </p>
+    <div class="resumen__barra" aria-hidden="true">
+      <span [style.width.%]="preguntas().length ? (respondidas() / preguntas().length) * 100 : 0"></span>
+    </div>
+    <p class="resumen__hallazgos">
+      @if (hallazgos() === 0) {
+        Sin hallazgos por ahora.
+      } @else {
+        {{ hallazgos() }} {{ hallazgos() === 1 ? 'hallazgo' : 'hallazgos' }}: se revisarán al guardar.
+      }
+    </p>
+    @if (error()) {
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+    }
+    <button type="button" class="boton boton--primario resumen__guardar" [disabled]="enviando()" (click)="guardar()">
+      {{ enviando() ? 'Guardando…' : 'Guardar inspección' }}
+    </button>
+  </aside>
+</div>

@@ -1,0 +1,76 @@
+<div class="red" [class.red--enfocada]="foco()">
+  <svg
+    class="red__lienzo"
+    [attr.viewBox]="'-12 -8 ' + 1024 + ' ' + (alto() + 16)"
+    role="group"
+    aria-label="Red de riesgos: cada área se conecta con sus riesgos y cada riesgo con su nivel"
+  >
+    <defs>
+      <pattern id="puntos-red" width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" class="red__punto" />
+      </pattern>
+    </defs>
+    <rect x="-12" y="-8" width="1024" [attr.height]="alto() + 16" fill="url(#puntos-red)" />
+
+    <!-- Títulos de las columnas -->
+    <text class="red__columna" [attr.x]="columnas.area" y="12">Áreas</text>
+    <text class="red__columna" [attr.x]="columnas.riesgo" y="12">Riesgos</text>
+    <text class="red__columna" [attr.x]="columnas.nivel" y="12">Niveles</text>
+
+    <!-- Cables -->
+    <g class="red__cables" aria-hidden="true">
+      @for (c of cables(); track c.clave) {
+        <path
+          [attr.d]="c.d"
+          pathLength="1"
+          [class]="'cable cable--' + c.nivel.toLowerCase()"
+          [class.cable--encendido]="cableEncendido(c) === true"
+          [class.cable--apagado]="cableEncendido(c) === false"
+          [style.animation-delay]="c.orden * 45 + 'ms'"
+        />
+        @if (c.nivel === 'ALTO') {
+          <path [attr.d]="c.d" class="cable__flujo" [class.cable--apagado]="cableEncendido(c) === false" />
+        }
+      }
+    </g>
+
+    <!-- Nodos -->
+    @for (n of nodos(); track n.clave) {
+      <g
+        class="nodo"
+        [class]="'nodo nodo--' + n.tipo + (n.nivel ? ' nodo--' + n.nivel.toLowerCase() : '')"
+        [class.nodo--apagado]="nodoApagado(n)"
+        [attr.transform]="'translate(' + n.x + ',' + (n.y - altoNodo / 2) + ')'"
+        role="link"
+        tabindex="0"
+        [attr.aria-label]="n.etiqueta"
+        (mouseenter)="foco.set(n.clave)"
+        (mouseleave)="foco.set(null)"
+        (focus)="foco.set(n.clave)"
+        (blur)="foco.set(null)"
+        (click)="abrir(n)"
+        (keydown.enter)="abrir(n)"
+      >
+        <text class="nodo__operador" x="2" y="-7">{{ n.operador }}</text>
+        <rect class="nodo__cuerpo" [attr.width]="n.ancho" [attr.height]="altoNodo" rx="7" />
+        <rect class="nodo__familia" x="0" y="0" width="5" [attr.height]="altoNodo" rx="2" />
+        @if (n.tipo === 'nivel') {
+          <text class="nodo__cifra" [attr.x]="n.ancho - 16" [attr.y]="altoNodo / 2 + 7" text-anchor="end">{{ n.detalle }}</text>
+          <text class="nodo__texto" x="18" [attr.y]="altoNodo / 2 + 5">{{ n.texto }}</text>
+        } @else {
+          <text class="nodo__texto" x="18" y="20">{{ n.texto }}</text>
+          <text class="nodo__detalle" x="18" y="36">{{ n.detalle }}</text>
+        }
+        @if (n.tipo !== 'area') {
+          <circle class="nodo__conector" cx="0" [attr.cy]="altoNodo / 2" r="3.5" />
+        }
+        @if (n.tipo !== 'nivel') {
+          <circle class="nodo__conector" [attr.cx]="n.ancho" [attr.cy]="altoNodo / 2" r="3.5" />
+        }
+      </g>
+    }
+  </svg>
+</div>
+@if (ocultos() > 0) {
+  <p class="red__nota">La red muestra los {{ nodos().length - areas().length - 3 }} riesgos más graves. Hay {{ ocultos() }} más en la lista de riesgos.</p>
+}

@@ -1,0 +1,184 @@
+@use '../../../styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: $espacio-3;
+}
+
+.ayuda,
+.vacia {
+  color: var(--acero);
+  font-size: 0.9375rem;
+}
+
+.vacia {
+  margin-top: $espacio-4;
+}
+
+.lista {
+  list-style: none;
+  margin: $espacio-4 0 0;
+  padding: 0;
+}
+
+.incidente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $espacio-4;
+  padding: $espacio-4 0;
+  border-top: 1px solid var(--regla-suave);
+}
+
+// Casi accidente en ámbar; accidente en rojo.
+.tipo {
+  display: inline-block;
+  padding: 0.0625rem 0.625rem;
+  border-radius: $radio-pildora;
+  background: var(--medio-suave);
+  color: var(--medio);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tipo--accidente {
+  background: var(--alto-suave);
+  color: var(--alto);
+}
+
+.incidente__texto {
+  margin-top: $espacio-2;
+  max-width: 54ch;
+}
+
+.incidente__meta {
+  color: var(--acero);
+  font-size: 0.8125rem;
+}
+
+.incidente__foto {
+  width: 7.5rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--papel-hundido);
+}
+
+// ---------- Diálogo ----------
+.dialogo {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: $espacio-6;
+  border: 0;
+  border-radius: 1.5rem;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: var(--sombra);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+}
+
+.dialogo__riesgo {
+  margin: $espacio-1 0 $espacio-3;
+  color: var(--acero);
+}
+
+.dialogo__acciones {
+  justify-content: flex-end;
+}
+
+.tipos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $espacio-2;
+}
+
+.tipos__opcion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: $espacio-3;
+  border: 1px solid var(--regla);
+  border-radius: $radio-campo;
+  font-weight: 500;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:has(input:checked) {
+    border-color: var(--medio-fuerte);
+    background: var(--medio-suave);
+    color: var(--medio);
+    box-shadow: inset 0 0 0 1px var(--medio-fuerte);
+  }
+
+  &:has(input:focus-visible) {
+    box-shadow: var(--anillo);
+  }
+}
+
+.tipos__opcion--accidente:has(input:checked) {
+  border-color: var(--alto);
+  background: var(--alto-suave);
+  color: var(--alto);
+  box-shadow: inset 0 0 0 1px var(--alto);
+}
+
+.foto-incidente {
+  display: grid;
+  gap: $espacio-2;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: $radio-tarjeta;
+  }
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@include hasta-movil {
+  .incidente {
+    grid-template-columns: 1fr;
+  }
+
+  .incidente__foto {
+    width: 100%;
+  }
+
+  .dialogo {
+    padding: $espacio-5 $espacio-4;
+  }
+}
+
+@media print {
+  .dialogo {
+    display: none;
+  }
+}

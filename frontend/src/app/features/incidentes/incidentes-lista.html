@@ -1,0 +1,63 @@
+<header class="pagina__encabezado">
+  <div>
+    <h1>Incidentes</h1>
+    <p class="pagina__descripcion">
+      Accidentes y casi accidentes. Se registran desde la ficha del riesgo que los causó.
+    </p>
+  </div>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p role="status">Cargando incidentes…</p>
+} @else if (!error()) {
+  <div class="contadores">
+    <div class="contador contador--dias">
+      @if (diasSinAccidentes() !== null) {
+        <span class="contador__cifra">{{ diasSinAccidentes() }}</span>
+        <span>{{ diasSinAccidentes() === 1 ? 'día' : 'días' }} sin accidentes</span>
+      } @else {
+        <span class="contador__cifra">0</span>
+        <span>accidentes registrados</span>
+      }
+    </div>
+    <button type="button" class="contador" [class.contador--activo]="filtro() === 'ACCIDENTE'"
+      (click)="filtro.set(filtro() === 'ACCIDENTE' ? null : 'ACCIDENTE')" [attr.aria-pressed]="filtro() === 'ACCIDENTE'">
+      <span class="contador__cifra contador__cifra--alto">{{ accidentes() }}</span>
+      <span>{{ accidentes() === 1 ? 'accidente' : 'accidentes' }}</span>
+    </button>
+    <button type="button" class="contador" [class.contador--activo]="filtro() === 'CASI_ACCIDENTE'"
+      (click)="filtro.set(filtro() === 'CASI_ACCIDENTE' ? null : 'CASI_ACCIDENTE')" [attr.aria-pressed]="filtro() === 'CASI_ACCIDENTE'">
+      <span class="contador__cifra contador__cifra--medio">{{ casi() }}</span>
+      <span>{{ casi() === 1 ? 'casi accidente' : 'casi accidentes' }}</span>
+    </button>
+  </div>
+
+  @if (visibles().length === 0) {
+    <div class="vacio">
+      <strong>No hay incidentes registrados</strong>
+      Cuando ocurra un accidente o un casi accidente, regístralo desde la ficha del riesgo.
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (i of visibles(); track i.id) {
+        <li class="incidente">
+          @if (i.tieneFoto) {
+            <app-foto-riesgo class="incidente__foto" [incidenteId]="i.id" [alt]="'Foto del incidente: ' + i.descripcion" />
+          }
+          <div class="incidente__texto">
+            <span class="tipo" [class.tipo--accidente]="i.tipo === 'ACCIDENTE'">{{ etiqueta[i.tipo] }}</span>
+            <p class="incidente__descripcion">{{ i.descripcion }}</p>
+            <p class="incidente__meta">
+              {{ i.ocurridoEn | date: "d 'de' MMMM, HH:mm" }}{{ i.areaNombre ? ', ' + i.areaNombre : '' }}
+            </p>
+            <a class="enlace" [routerLink]="['/riesgos', i.riesgoId]">Riesgo: {{ i.riesgoPeligro }}</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

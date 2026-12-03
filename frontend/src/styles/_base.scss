@@ -1,0 +1,169 @@
+@use 'tokens' as *;
+
+// Dirección visual: la calma de una página de Apple (lienzo gris claro, bloques
+// blancos, titulares grandes y botones píldora) con un momento de Derivative:
+// la red de nodos oscura de TouchDesigner, que conecta áreas, riesgos y niveles.
+//
+// Los nombres de las variables se mantienen de la versión anterior para que
+// todas las vistas tomen la nueva paleta:
+//   --escritorio  lienzo de la página      --papel   bloques y tarjetas
+//   --tinta       texto principal          --acero   texto secundario
+//   --imprenta    color de acción (azul)   --regla   líneas y bordes
+:root {
+  --escritorio: #f5f5f7;
+  --papel: #ffffff;
+  --papel-hundido: #f5f5f7;
+  --tinta: #1d1d1f;
+  --acero: #6e6e73;
+  --imprenta: #0071e3;
+  --imprenta-hover: #0077ed;
+  --enlace: #0066cc;
+  --regla: #d2d2d7;
+  --regla-suave: #e8e8ed;
+  --relleno-boton: #e8e8ed;
+  --relleno-boton-hover: #dcdce1;
+
+  // Niveles: verde, ámbar y rojo, en tonos que se leen sobre blanco.
+  --bajo: #248a3d;
+  --bajo-suave: #e3f3e7;
+  --medio: #b25000;
+  --medio-fuerte: #ff9f0a;
+  --medio-suave: #fff1dc;
+  --alto: #d70015;
+  --alto-suave: #fde4e4;
+
+  --sobre-imprenta: #ffffff;
+  --sobre-nivel: #ffffff;
+  --sobre-medio: #1d1d1f;
+  --aviso-error: #fde4e4;
+  --aviso-exito: #e3f3e7;
+  --aviso-info: #e8f1fc;
+  --vidrio: rgba(245, 245, 247, 0.78);
+  --sombra-hoja: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sombra: 0 12px 40px rgba(0, 0, 0, 0.14);
+  --anillo: 0 0 0 4px rgba(0, 113, 227, 0.22);
+
+  // La consola: el panel oscuro de nodos. Es oscuro en los dos temas.
+  --consola: #17181c;
+  --consola-alta: #202227;
+  --consola-borde: #2e3138;
+  --consola-texto: #f2f2f4;
+  --consola-tenue: #8d919b;
+  --cable-bajo: #30d158;
+  --cable-medio: #ffb340;
+  --cable-alto: #ff5a4f;
+  --cable-area: #9aa0ab;
+
+  --fuente: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fuente-nodo: 'Geist Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+}
+
+// Tema oscuro: grafito. Solo en pantalla; al imprimir, la ficha sale en claro.
+@media screen {
+  :root[data-tema='oscuro'] {
+    --escritorio: #0c0c0e;
+    --papel: #1c1c1f;
+    --papel-hundido: #26262a;
+    --tinta: #f5f5f7;
+    --acero: #a1a1a6;
+    --imprenta: #2997ff;
+    --imprenta-hover: #47a6ff;
+    --enlace: #2997ff;
+    --regla: #3a3a3f;
+    --regla-suave: #2c2c30;
+    --relleno-boton: #2c2c30;
+    --relleno-boton-hover: #38383d;
+
+    --bajo: #30d158;
+    --bajo-suave: #13301c;
+    --medio: #ffb340;
+    --medio-fuerte: #ffb340;
+    --medio-suave: #3a2a10;
+    --alto: #ff5a4f;
+    --alto-suave: #3d1714;
+
+    --sobre-imprenta: #ffffff;
+    --sobre-nivel: #0c0c0e;
+    --sobre-medio: #0c0c0e;
+    --aviso-error: #3d1714;
+    --aviso-exito: #13301c;
+    --aviso-info: #0f2742;
+    --vidrio: rgba(12, 12, 14, 0.72);
+    --sombra-hoja: 0 0 0 1px rgba(255, 255, 255, 0.04);
+    --sombra: 0 12px 40px rgba(0, 0, 0, 0.6);
+    --anillo: 0 0 0 4px rgba(41, 151, 255, 0.3);
+
+    --consola: #141518;
+    --consola-alta: #1d1f23;
+
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--escritorio);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.011em;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+// Titulares a la manera de Apple: grandes, apretados y sin adornos.
+h1 {
+  font-size: clamp(2.25rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: 1.3125rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--imprenta);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--imprenta) 25%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

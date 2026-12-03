@@ -1,0 +1,45 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__interior">
+    <a class="marca" routerLink="/" aria-label="SafeOps, inicio">
+      <svg class="marca__nodos" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 7 C11 7 11 17 19 17" />
+        <path d="M5 7 C11 7 12 7 19 7" />
+        <circle cx="5" cy="7" r="2.6" />
+        <circle cx="19" cy="7" r="2.6" class="marca__medio" />
+        <circle cx="19" cy="17" r="2.6" class="marca__alto" />
+      </svg>
+      SafeOps
+    </a>
+
+    <nav class="secciones" aria-label="Secciones">
+      <a routerLink="/inicio" routerLinkActive="activa" ariaCurrentWhenActive="page">Inicio</a>
+      <a routerLink="/areas" routerLinkActive="activa" ariaCurrentWhenActive="page">Áreas</a>
+      <a routerLink="/riesgos" routerLinkActive="activa" ariaCurrentWhenActive="page">Riesgos</a>
+      <a routerLink="/inspecciones" routerLinkActive="activa" ariaCurrentWhenActive="page">Inspecciones</a>
+      <a routerLink="/incidentes" routerLinkActive="activa" ariaCurrentWhenActive="page">Incidentes</a>
+      @if (auth.puedeEscribir()) {
+        <a routerLink="/mis-tareas" routerLinkActive="activa" ariaCurrentWhenActive="page">Mis tareas</a>
+      }
+      <a routerLink="/en-vivo" routerLinkActive="activa" ariaCurrentWhenActive="page">
+        En vivo
+        <span class="secciones__punto" [class.secciones__punto--activo]="vivo.estado() === 'conectado'" aria-hidden="true"></span>
+      </a>
+      @if (auth.esAdmin()) {
+        <a routerLink="/usuarios" routerLinkActive="activa" ariaCurrentWhenActive="page">Usuarios</a>
+      }
+    </nav>
+
+    <div class="cuenta">
+      <app-campanita />
+      <app-tema-boton />
+      <span class="cuenta__usuario" [title]="rol()">{{ auth.usuario() }}</span>
+      <button type="button" class="cuenta__salir" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido" class="hoja">
+  <router-outlet />
+</main>

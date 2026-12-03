@@ -1,0 +1,85 @@
+<section class="panel" aria-labelledby="titulo-preventivas">
+  <div class="cabeza">
+    <div>
+      <h2 id="titulo-preventivas">Acciones preventivas</h2>
+      <p class="ayuda">Para que el riesgo no vuelva a aparecer.</p>
+    </div>
+    @if (auth.puedeEscribir() && !agregando()) {
+      <button type="button" class="boton" (click)="abrir()">Agregar acción</button>
+    }
+  </div>
+
+  @if (agregando()) {
+    <form class="nueva" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+      @if (error()) {
+        <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      }
+      <div class="campo">
+        <label for="preventiva-descripcion">Acción</label>
+        <input id="preventiva-descripcion" type="text" formControlName="descripcion" maxlength="300"
+          placeholder="Por ejemplo: revisar la canaleta del techo cada semana" />
+      </div>
+      <div class="nueva__fila">
+        <div class="campo">
+          <label for="preventiva-responsable">Responsable</label>
+          <select id="preventiva-responsable" formControlName="responsable">
+            @if (responsables().length === 0) {
+              <option [value]="formulario.controls.responsable.value">{{ formulario.controls.responsable.value }}</option>
+            }
+            @for (u of responsables(); track u.nombreUsuario) {
+              <option [value]="u.nombreUsuario">{{ u.nombreUsuario }}</option>
+            }
+          </select>
+        </div>
+        <div class="campo">
+          <label for="preventiva-fecha">Fecha límite</label>
+          <input id="preventiva-fecha" type="date" formControlName="fechaLimite" [min]="hoy" />
+        </div>
+      </div>
+      <div class="acciones">
+        <button type="submit" class="boton boton--primario" [disabled]="enviando()">
+          {{ enviando() ? 'Guardando…' : 'Guardar acción' }}
+        </button>
+        <button type="button" class="boton" (click)="agregando.set(false)">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  @if (acciones().length === 0 && !agregando()) {
+    <p class="vacia">Todavía no hay acciones preventivas.</p>
+  } @else {
+    <ul class="lista">
+      @for (a of acciones(); track a.id) {
+        <li class="accion" [class.accion--hecha]="a.completada" [class.accion--vencida]="a.vencida">
+          @if (a.completada) {
+            <span class="marca marca--hecha" aria-label="Completada">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>
+            </span>
+          } @else if (auth.puedeEscribir()) {
+            <button
+              type="button"
+              class="marca"
+              [disabled]="completando() === a.id"
+              [attr.aria-label]="'Marcar como completada: ' + a.descripcion"
+              [title]="'Marcar como completada'"
+              (click)="completar(a)"
+            ></button>
+          } @else {
+            <span class="marca" aria-label="Pendiente"></span>
+          }
+          <div>
+            <p class="accion__texto">{{ a.descripcion }}</p>
+            <p class="accion__meta">
+              {{ a.responsable }}
+              @if (a.completada) {
+                · Completada el {{ a.completadaEn | date: "d 'de' MMMM" }}
+              } @else if (a.fechaLimite) {
+                · <span class="accion__plazo">{{ textoPlazo(a.fechaLimite) }}</span>
+              }
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

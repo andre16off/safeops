@@ -1,0 +1,294 @@
+@use '../../../styles/tokens' as *;
+
+// ---------- La consola ----------
+.consola {
+  background: var(--consola);
+  color: var(--consola-texto);
+  border-radius: 1.75rem;
+  padding: $espacio-7 $espacio-7 $espacio-6;
+  margin-bottom: $espacio-5;
+
+  h1 {
+    color: var(--consola-texto);
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+  }
+}
+
+.consola__cabeza {
+  margin-bottom: $espacio-6;
+}
+
+.consola__resumen {
+  margin-top: $espacio-3;
+  max-width: 44ch;
+  color: var(--consola-tenue);
+  font-size: 1.3125rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.consola__alerta {
+  color: var(--consola-texto);
+}
+
+.consola__vencidos {
+  display: block;
+  margin-top: $espacio-2;
+  color: var(--cable-alto);
+  font-size: 1.0625rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.consola__ayuda {
+  margin-top: $espacio-4;
+  color: var(--consola-tenue);
+  font-size: 0.8125rem;
+}
+
+// ---------- Bloques, en rejilla como los de apple.com ----------
+.bloques {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: $espacio-5;
+}
+
+.bloque--avance {
+  grid-column: span 4;
+}
+
+.bloque--matriz {
+  grid-column: span 2;
+}
+
+.bloque--areas,
+.bloque--altos {
+  grid-column: span 3;
+}
+
+.panel__ayuda {
+  color: var(--acero);
+  font-size: 0.9375rem;
+  margin: $espacio-1 0 $espacio-5;
+}
+
+.leyenda {
+  list-style: none;
+  margin: 0 0 $espacio-4;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $espacio-2 $espacio-4;
+  color: var(--acero);
+  font-size: 0.8125rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $espacio-2;
+  }
+}
+
+.leyenda__color {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+// Pista de las barras: redondeada, con 2 px de aire entre tramos.
+.pista {
+  display: flex;
+  gap: 2px;
+  height: 0.625rem;
+  border-radius: $radio-pildora;
+  overflow: hidden;
+  background: var(--papel-hundido);
+}
+
+// ---------- Avance ----------
+.avance__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: $espacio-3 $espacio-5;
+}
+
+.avance__total {
+  display: grid;
+  justify-items: end;
+  color: var(--acero);
+  font-size: 0.875rem;
+}
+
+.avance__porcentaje {
+  color: var(--tinta);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.avance__filas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: $espacio-4;
+}
+
+.avance__fila {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 11rem);
+  gap: $espacio-4;
+  align-items: center;
+}
+
+.tramo {
+  display: block;
+  height: 100%;
+}
+
+.tramo--abierto {
+  background: var(--regla);
+}
+
+.tramo--en-tratamiento {
+  background: color-mix(in srgb, var(--imprenta) 50%, var(--papel));
+}
+
+.tramo--cerrado {
+  background: var(--imprenta);
+}
+
+.avance__detalle {
+  color: var(--acero);
+  font-size: 0.8125rem;
+}
+
+// ---------- Por área ----------
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: $espacio-4;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $espacio-2 $espacio-3;
+  align-items: baseline;
+
+  .pista {
+    grid-column: 1 / -1;
+  }
+}
+
+.barra__nombre {
+  overflow-wrap: anywhere;
+}
+
+.barra__total {
+  font-weight: 600;
+}
+
+.segmento {
+  display: block;
+  height: 100%;
+}
+
+.segmento--alto {
+  background: var(--alto);
+}
+
+.segmento--medio {
+  background: var(--medio-fuerte);
+}
+
+.segmento--bajo {
+  background: var(--bajo);
+}
+
+.barra__detalle {
+  grid-column: 1 / -1;
+  color: var(--acero);
+  font-size: 0.8125rem;
+}
+
+// ---------- Altos sin cerrar ----------
+.altos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $espacio-4;
+    padding: $espacio-3 0;
+    border-top: 1px solid var(--regla-suave);
+  }
+}
+
+.altos__enlace {
+  display: grid;
+  text-decoration: none;
+  min-width: 0;
+
+  &:hover .altos__peligro {
+    color: var(--enlace);
+  }
+}
+
+.altos__peligro {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.altos__area {
+  color: var(--acero);
+  font-size: 0.875rem;
+}
+
+.altos__producto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--alto-suave);
+  color: var(--alto);
+  font-weight: 600;
+}
+
+@media (max-width: 60rem) {
+  .bloque--avance,
+  .bloque--matriz,
+  .bloque--areas,
+  .bloque--altos {
+    grid-column: 1 / -1;
+  }
+}
+
+@include hasta-movil {
+  .consola {
+    padding: $espacio-5 $espacio-4;
+    border-radius: $radio-bloque;
+  }
+
+  .avance__fila {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .avance__detalle {
+    grid-column: 2;
+  }
+}

@@ -1,0 +1,6 @@
+target/
+data/
+.git/
+.vscode/
+application-local.properties
+*.md

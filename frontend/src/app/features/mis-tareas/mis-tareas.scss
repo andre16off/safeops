@@ -1,0 +1,117 @@
+@use '../../../styles/tokens' as *;
+
+.vencidas {
+  color: var(--alto);
+  font-weight: 600;
+}
+
+.grupo {
+  margin-bottom: $espacio-6;
+
+  h2 {
+    margin-bottom: $espacio-3;
+  }
+}
+
+.grupo__vacio {
+  color: var(--acero);
+}
+
+.tareas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: $espacio-2;
+}
+
+.tarea {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: $espacio-4;
+  align-items: center;
+  padding: $espacio-3 $espacio-5;
+  border-radius: $radio-tarjeta;
+  background: var(--papel);
+  box-shadow: var(--sombra-hoja);
+  color: var(--tinta);
+  text-decoration: none;
+  // La franja izquierda marca la urgencia del plazo.
+  border-left: 4px solid transparent;
+}
+
+a.tarea:hover .tarea__titulo {
+  color: var(--enlace);
+}
+
+.tarea--pronto {
+  border-left-color: var(--medio-fuerte);
+}
+
+.tarea--vencida {
+  border-left-color: var(--alto);
+
+  .tarea__meta {
+    color: var(--alto);
+    font-weight: 500;
+  }
+}
+
+// Hoja de calendario con el día del plazo.
+.tarea__plazo {
+  display: grid;
+  justify-items: center;
+  width: 3rem;
+  padding: $espacio-1 0;
+  border-radius: 0.625rem;
+  background: var(--papel-hundido);
+}
+
+.tarea__dia {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.tarea__mes {
+  color: var(--acero);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.tarea__texto {
+  display: grid;
+}
+
+.tarea__titulo {
+  font-weight: 500;
+}
+
+.tarea__meta {
+  color: var(--acero);
+  font-size: 0.875rem;
+}
+
+.tarea__check {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1.5px solid var(--regla);
+  border-radius: 50%;
+  background: var(--papel);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--bajo);
+    background: var(--bajo-suave);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--anillo);
+  }
+}
+
+li.tarea {
+  grid-template-columns: auto minmax(0, 1fr);
+}

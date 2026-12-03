@@ -1,0 +1,89 @@
+<header class="pagina__encabezado">
+  <div>
+    <h1>Monitor en vivo</h1>
+    <p class="pagina__descripcion">Los peligros reportados aparecen aquí al instante, sin recargar la página.</p>
+  </div>
+  <div class="controles">
+    <span [class]="'conexion conexion--' + vivo.estado()" role="status">
+      <span class="conexion__punto" aria-hidden="true"></span>{{ estadoTexto() }}
+    </span>
+    <button type="button" class="boton boton--chico" [attr.aria-pressed]="sonido()" (click)="alternarSonido()">
+      {{ sonido() ? 'Sonido activado' : 'Activar sonido' }}
+    </button>
+  </div>
+</header>
+
+@if (alerta(); as a) {
+  <section class="alerta" role="alert">
+    <div>
+      <p class="alerta__titulo">Riesgo alto reportado en {{ a.area.nombre }}</p>
+      <p class="alerta__detalle">
+        <a class="enlace" [routerLink]="['/riesgos', a.id]">{{ a.peligro }}</a>
+        ({{ a.probabilidad }} × {{ a.impacto }} = {{ a.probabilidad * a.impacto }})
+        @if (a.reportadoPor) {
+          reportado por {{ a.reportadoPor }}.
+        }
+      </p>
+    </div>
+    <button type="button" class="boton boton--chico boton--peligro" (click)="alerta.set(null)">Entendido</button>
+  </section>
+}
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+<div class="monitor">
+  <section class="feed" aria-labelledby="titulo-feed">
+    <h2 id="titulo-feed">
+      Últimos reportes
+      @if (recibidos() > 0) {
+        <span class="feed__contador">{{ recibidos() }} en esta sesión</span>
+      }
+    </h2>
+
+    @if (cargando()) {
+      <p role="status">Cargando reportes…</p>
+    } @else if (reportes().length === 0) {
+      <div class="vacio">
+        <strong>Todavía no hay reportes</strong>
+        Registra un riesgo desde la ficha de un área y aparecerá aquí al instante.
+      </div>
+    } @else {
+      <ol class="reportes" aria-live="polite">
+        @for (r of reportes(); track r.riesgo.id) {
+          <li class="reporte" [class.reporte--nuevo]="r.nuevo" [class]="'reporte--' + r.riesgo.nivel.toLowerCase()">
+            <div class="reporte__foto">
+              @if (r.riesgo.tieneFoto) {
+                <app-foto-riesgo [riesgoId]="r.riesgo.id" [version]="r.versionFoto" [alt]="'Foto de ' + r.riesgo.peligro" />
+              } @else {
+                <span class="reporte__sin-foto">Sin foto</span>
+              }
+            </div>
+            <div class="reporte__texto">
+              <a class="reporte__peligro" [routerLink]="['/riesgos', r.riesgo.id]">{{ r.riesgo.peligro }}</a>
+              <p class="reporte__area">{{ r.riesgo.area.nombre }}, {{ r.riesgo.area.ubicacion }}</p>
+              <p class="reporte__meta">
+                @if (r.riesgo.reportadoPor) {
+                  Reportado por {{ r.riesgo.reportadoPor }}
+                  @if (hora(r.riesgo); as h) {
+                    a las {{ h }}
+                  }
+                } @else {
+                  Registro anterior
+                }
+              </p>
+            </div>
+            <div class="reporte__nivel">
+              <span class="reporte__producto">{{ r.riesgo.probabilidad }} × {{ r.riesgo.impacto }}</span>
+              <span class="insignia" [class]="'insignia insignia--' + r.riesgo.nivel.toLowerCase()">
+                {{ etiquetaNivel[r.riesgo.nivel] }}
+              </span>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+</div>

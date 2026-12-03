@@ -1,0 +1,123 @@
+@use '../../../styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: $espacio-3;
+}
+
+.ayuda,
+.vacia {
+  color: var(--acero);
+  font-size: 0.9375rem;
+}
+
+.vacia {
+  margin-top: $espacio-4;
+}
+
+.nueva {
+  display: grid;
+  gap: $espacio-3;
+  margin-top: $espacio-4;
+  padding: $espacio-4;
+  border-radius: $radio-tarjeta;
+  background: var(--papel-hundido);
+}
+
+.nueva__fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $espacio-3;
+}
+
+.lista {
+  list-style: none;
+  margin: $espacio-4 0 0;
+  padding: 0;
+}
+
+.accion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $espacio-3;
+  align-items: start;
+  padding: $espacio-3 0;
+  border-top: 1px solid var(--regla-suave);
+}
+
+// Casilla redonda para completar la acción.
+.marca {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.125rem;
+  padding: 0;
+  border: 1.5px solid var(--regla);
+  border-radius: 50%;
+  background: var(--papel);
+  color: #fff;
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+button.marca {
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+
+  &:hover {
+    border-color: var(--bajo);
+    background: var(--bajo-suave);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--anillo);
+  }
+}
+
+.marca--hecha {
+  border-color: var(--bajo);
+  background: var(--bajo);
+}
+
+.accion__texto {
+  font-weight: 500;
+}
+
+.accion--hecha .accion__texto {
+  color: var(--acero);
+  text-decoration: line-through;
+  text-decoration-color: var(--regla);
+}
+
+.accion__meta {
+  color: var(--acero);
+  font-size: 0.8125rem;
+}
+
+.accion--vencida .accion__plazo {
+  color: var(--alto);
+  font-weight: 600;
+}
+
+@include hasta-movil {
+  .nueva__fila {
+    grid-template-columns: 1fr;
+  }
+}

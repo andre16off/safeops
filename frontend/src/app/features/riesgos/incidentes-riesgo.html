@@ -1,0 +1,93 @@
+@let r = riesgo();
+<section class="panel" aria-labelledby="titulo-incidentes">
+  <div class="cabeza">
+    <div>
+      <h2 id="titulo-incidentes">Incidentes</h2>
+      <p class="ayuda">Accidentes y casi accidentes causados por este riesgo.</p>
+    </div>
+    @if (auth.puedeEscribir()) {
+      <button type="button" class="boton" (click)="abrir()">Registrar incidente</button>
+    }
+  </div>
+
+  @if (incidentes().length === 0) {
+    <p class="vacia">No se registran incidentes.</p>
+  } @else {
+    <ul class="lista">
+      @for (i of incidentes(); track i.id) {
+        <li class="incidente">
+          <div>
+            <span class="tipo" [class.tipo--accidente]="i.tipo === 'ACCIDENTE'">{{ etiqueta[i.tipo] }}</span>
+            <p class="incidente__texto">{{ i.descripcion }}</p>
+            <p class="incidente__meta">
+              {{ i.ocurridoEn | date: "d 'de' MMMM, HH:mm" }}{{ i.reportadoPor ? ', reportado por ' + i.reportadoPor : '' }}
+            </p>
+          </div>
+          @if (i.tieneFoto) {
+            <app-foto-riesgo class="incidente__foto" [incidenteId]="i.id" [alt]="'Foto del incidente: ' + i.descripcion" />
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<dialog #dialogo class="dialogo" (close)="alCerrar()" aria-labelledby="titulo-dialogo-incidente">
+  @if (abierto()) {
+    <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      <h2 id="titulo-dialogo-incidente">Registrar incidente</h2>
+      <p class="dialogo__riesgo">{{ r.peligro }}, {{ r.area.nombre }}</p>
+
+      @if (estadoDe(r) === 'CERRADO') {
+        <p class="aviso">Este riesgo está cerrado. Al registrar el incidente se reabrirá, porque el control no funcionó.</p>
+      }
+      @if (error()) {
+        <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="tipos" role="radiogroup" aria-label="Tipo de incidente">
+        @for (t of tipos; track t) {
+          <label class="tipos__opcion" [class.tipos__opcion--accidente]="t === 'ACCIDENTE'">
+            <input type="radio" formControlName="tipo" [value]="t" />
+            {{ etiqueta[t] }}
+          </label>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="ocurrido">Cuándo ocurrió</label>
+        <input id="ocurrido" type="datetime-local" formControlName="ocurridoEn" [max]="ahora()" />
+      </div>
+
+      <div class="campo">
+        <label for="descripcion-incidente">Qué pasó</label>
+        <textarea id="descripcion-incidente" formControlName="descripcion" maxlength="500" rows="3"
+          [attr.aria-invalid]="!!errorDescripcion()"></textarea>
+        <p class="campo__ayuda">Por ejemplo: una caja cayó a un metro de un operario; nadie resultó herido.</p>
+        @if (errorDescripcion(); as mensaje) {
+          <p class="campo__error">{{ mensaje }}</p>
+        }
+      </div>
+
+      <div class="foto-incidente">
+        @if (vistaPrevia(); as src) {
+          <img [src]="src" alt="Foto del incidente elegida" />
+        }
+        <div class="acciones">
+          <label class="boton boton--chico" for="foto-incidente">{{ vistaPrevia() ? 'Cambiar foto' : 'Agregar foto (opcional)' }}</label>
+          @if (vistaPrevia()) {
+            <button type="button" class="boton boton--chico boton--peligro" (click)="quitarFoto()">Quitar</button>
+          }
+        </div>
+        <input id="foto-incidente" class="oculto" type="file" accept="image/*" (change)="elegirFoto($event)" />
+      </div>
+
+      <div class="formulario__acciones dialogo__acciones">
+        <button type="button" class="boton" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton boton--primario" [disabled]="enviando()">
+          {{ enviando() ? 'Guardando…' : 'Registrar incidente' }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

@@ -1,0 +1,141 @@
+@use '../../../styles/tokens' as *;
+
+.contadores {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: $espacio-4;
+  margin-bottom: $espacio-5;
+}
+
+.contador {
+  display: grid;
+  align-content: center;
+  gap: $espacio-1;
+  padding: $espacio-5;
+  border: 0;
+  border-radius: $radio-bloque;
+  background: var(--papel);
+  box-shadow: var(--sombra-hoja);
+  color: var(--acero);
+  font: inherit;
+  text-align: left;
+}
+
+button.contador {
+  cursor: pointer;
+  transition: box-shadow 160ms ease;
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--regla);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--anillo);
+  }
+}
+
+.contador--activo {
+  box-shadow: 0 0 0 2px var(--imprenta) !important;
+}
+
+// El letrero de días sin accidentes: el único bloque oscuro de la página.
+.contador--dias {
+  background: var(--consola);
+  color: var(--consola-tenue);
+
+  .contador__cifra {
+    color: var(--cable-bajo);
+  }
+}
+
+.contador__cifra {
+  color: var(--tinta);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.contador__cifra--alto {
+  color: var(--alto);
+}
+
+.contador__cifra--medio {
+  color: var(--medio);
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: $espacio-3;
+}
+
+.incidente {
+  display: flex;
+  gap: $espacio-5;
+  padding: $espacio-4 $espacio-5;
+  border-radius: $radio-bloque;
+  background: var(--papel);
+  box-shadow: var(--sombra-hoja);
+}
+
+.incidente__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.incidente__foto {
+  flex: none;
+  width: 9rem;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: var(--papel-hundido);
+}
+
+.tipo {
+  display: inline-block;
+  padding: 0.0625rem 0.625rem;
+  border-radius: $radio-pildora;
+  background: var(--medio-suave);
+  color: var(--medio);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tipo--accidente {
+  background: var(--alto-suave);
+  color: var(--alto);
+}
+
+.incidente__descripcion {
+  margin: $espacio-2 0 $espacio-1;
+  font-weight: 500;
+}
+
+.incidente__meta {
+  color: var(--acero);
+  font-size: 0.875rem;
+  margin-bottom: $espacio-2;
+}
+
+@include hasta-movil {
+  .contadores {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contador--dias {
+    grid-column: 1 / -1;
+  }
+
+  .incidente {
+    flex-direction: column;
+  }
+
+  .incidente__foto {
+    width: 100%;
+  }
+}

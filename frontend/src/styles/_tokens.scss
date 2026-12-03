@@ -1,0 +1,30 @@
+// Medidas compartidas y utilidades SASS.
+$espacio-1: 0.25rem;
+$espacio-2: 0.5rem;
+$espacio-3: 0.75rem;
+$espacio-4: 1rem;
+$espacio-5: 1.5rem;
+$espacio-6: 2rem;
+$espacio-7: 3rem;
+$espacio-8: 4.5rem;
+
+$ancho-maximo: 68rem;
+$corte-movil: 44rem;
+
+// Radios: más redondo cuanto más grande es la pieza.
+$radio-bloque: 1.5rem;
+$radio-tarjeta: 1.125rem;
+$radio-campo: 0.75rem;
+$radio-pildora: 999px;
+
+@mixin hasta-movil {
+  @media (max-width: $corte-movil) {
+    @content;
+  }
+}
+
+@mixin desde-escritorio {
+  @media (min-width: ($corte-movil + 0.0625rem)) {
+    @content;
+  }
+}

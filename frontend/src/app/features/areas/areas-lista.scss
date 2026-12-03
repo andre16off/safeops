@@ -1,0 +1,40 @@
+@use '../../../styles/tokens' as *;
+
+// Cada área es un bloque blanco con su nombre en grande, como los mosaicos de apple.com.
+.areas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: $espacio-5;
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: $espacio-1;
+  min-height: 13rem;
+  padding: $espacio-6;
+  border-radius: $radio-bloque;
+  background: var(--papel);
+  box-shadow: var(--sombra-hoja);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+}
+
+.area__ubicacion {
+  color: var(--acero);
+  margin: 0 0 $espacio-5;
+  flex: 1;
+}

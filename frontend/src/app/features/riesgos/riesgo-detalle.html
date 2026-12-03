@@ -1,0 +1,96 @@
+@if (riesgo(); as r) {
+  <a class="pagina__volver" [routerLink]="['/areas', r.area.id, 'riesgos']">{{ r.area.nombre }}</a>
+} @else {
+  <a class="pagina__volver" routerLink="/riesgos">Riesgos</a>
+}
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p role="status">Cargando riesgo…</p>
+} @else if (riesgo(); as r) {
+  <p class="solo-impresion impresion__cabecera">
+    <strong>SafeOps</strong>, ficha de riesgo n.º {{ r.id }}. Impresa el {{ hoy | date: 'd/M/yyyy, HH:mm' }}.
+  </p>
+
+  <header class="cabeza">
+    <div class="cabeza__texto">
+      <h1>{{ r.peligro }}</h1>
+      <p class="cabeza__descripcion">{{ r.descripcion }}</p>
+      @if (confirmando()) {
+        <div class="confirmacion" role="group" aria-label="Confirmar eliminación">
+          <span>¿Eliminar este riesgo?</span>
+          <button type="button" class="boton boton--peligro" [disabled]="eliminando()" (click)="eliminar(r)">
+            {{ eliminando() ? 'Eliminando…' : 'Eliminar' }}
+          </button>
+          <button type="button" class="boton" [disabled]="eliminando()" (click)="confirmando.set(false)">Cancelar</button>
+        </div>
+      } @else {
+        <div class="acciones">
+          @if (auth.puedeEscribir()) {
+            <a class="boton boton--primario" [routerLink]="['/riesgos', r.id, 'editar']">Editar</a>
+          }
+          <button type="button" class="boton" (click)="imprimir()">Imprimir ficha</button>
+          @if (auth.puedeEliminar()) {
+            <button type="button" class="boton boton--peligro" (click)="confirmando.set(true)">Eliminar</button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- El nivel como una cifra grande, del color del nivel. -->
+    <div class="puntaje" [class]="'puntaje puntaje--' + r.nivel.toLowerCase()">
+      <span class="puntaje__cifra">{{ r.probabilidad * r.impacto }}</span>
+      <span class="puntaje__nivel">Nivel {{ etiquetaNivel[r.nivel].toLowerCase() }}</span>
+      <span class="puntaje__formula">{{ r.probabilidad }} × {{ r.impacto }}</span>
+    </div>
+  </header>
+
+  <div class="detalle">
+    <div class="detalle__principal">
+      <app-tratamiento [riesgo]="r" [version]="version()" (cambio)="riesgo.set($event)" />
+      <app-preventivas [riesgo]="r" [version]="version()" />
+      <app-incidentes-riesgo [riesgo]="r" [version]="version()" (registrado)="recargar()" />
+    </div>
+
+    <aside class="detalle__lateral" aria-label="Datos y matriz">
+      <section class="panel" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Datos</h2>
+        <dl class="datos">
+          <div>
+            <dt>Área</dt>
+            <dd>{{ r.area.nombre }}</dd>
+          </div>
+          <div>
+            <dt>Ubicación</dt>
+            <dd>{{ r.area.ubicacion }}</dd>
+          </div>
+          <div>
+            <dt>Probabilidad</dt>
+            <dd>{{ r.probabilidad }} de 5</dd>
+          </div>
+          <div>
+            <dt>Impacto</dt>
+            <dd>{{ r.impacto }} de 5</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd><app-estado-marca [estado]="estadoDe(r)" /></dd>
+          </div>
+          @if (r.accionCorrectiva) {
+            <div class="datos__bloque">
+              <dt>Acción correctiva</dt>
+              <dd>{{ r.accionCorrectiva }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+      <section class="panel" aria-labelledby="titulo-matriz">
+        <h2 id="titulo-matriz">Ubicación en la matriz</h2>
+        <app-matriz-riesgo [probabilidad]="r.probabilidad" [impacto]="r.impacto" />
+      </section>
+    </aside>
+  </div>
+}

@@ -1,0 +1,48 @@
+@use '../../../styles/tokens' as *;
+
+// Barra de filtros: casillas del formato en una fila.
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: $espacio-2;
+  margin-bottom: $espacio-4;
+
+  .campo {
+    min-width: 10rem;
+  }
+
+  .filtros__busqueda {
+    flex: 1 1 16rem;
+    max-width: 26rem;
+  }
+
+  > .boton {
+    align-self: center;
+  }
+}
+
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $espacio-2;
+  margin-bottom: $espacio-2;
+}
+
+.conteo {
+  color: var(--acero);
+  font-size: 0.875rem;
+}
+
+.vencido {
+  display: inline-block;
+  margin-left: $espacio-2;
+  padding: 0 0.5rem;
+  border-radius: $radio-pildora;
+  background: var(--alto-suave);
+  color: var(--alto);
+  font-size: 0.75rem;
+  font-weight: 600;
+}

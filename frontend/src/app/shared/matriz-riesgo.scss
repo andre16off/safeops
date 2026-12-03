@@ -1,0 +1,111 @@
+@use '../../styles/tokens' as *;
+
+:host {
+  display: block;
+}
+
+// Matriz 5 × 5 con celdas redondeadas separadas por un espacio fino.
+.matriz {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: $espacio-2;
+  align-items: center;
+  max-width: 21rem;
+}
+
+.matriz__eje {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--acero);
+}
+
+.matriz__eje--vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+}
+
+.matriz__eje--horizontal {
+  grid-column: 2;
+  text-align: center;
+  padding-left: 1.5rem;
+}
+
+.matriz__cuadricula {
+  display: grid;
+  grid-template-columns: 1.5rem repeat(5, 1fr);
+  gap: 3px;
+}
+
+.matriz__numero {
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  color: var(--acero);
+}
+
+.celda {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--tinta) 75%, transparent);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.celda--bajo {
+  background: var(--bajo-suave);
+}
+
+.celda--medio {
+  background: var(--medio-suave);
+}
+
+.celda--alto {
+  background: var(--alto-suave);
+}
+
+button.celda {
+  cursor: pointer;
+
+  &:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 2px var(--imprenta);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--anillo);
+  }
+}
+
+.celda--seleccionada {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--papel), 0 0 0 4px var(--tinta);
+}
+
+// Celda marcada: la del riesgo elegido o las que tienen riesgos registrados.
+.celda--activa {
+  font-weight: 700;
+
+  &.celda--bajo {
+    background: var(--bajo);
+    color: var(--sobre-nivel);
+  }
+
+  &.celda--medio {
+    background: var(--medio-fuerte);
+    color: var(--sobre-medio);
+  }
+
+  &.celda--alto {
+    background: var(--alto);
+    color: var(--sobre-nivel);
+  }
+}

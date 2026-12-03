@@ -1,0 +1,47 @@
+<header class="pagina__encabezado">
+  <div>
+    <h1>Inspecciones</h1>
+    <p class="pagina__descripcion">
+      Recorre un área con la lista de verificación. Cada respuesta «No» se convierte en un riesgo.
+    </p>
+  </div>
+  @if (auth.puedeEscribir()) {
+    <a class="boton boton--primario" routerLink="/inspecciones/nueva">Nueva inspección</a>
+  }
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p role="status">Cargando inspecciones…</p>
+} @else if (inspecciones().length === 0 && !error()) {
+  <div class="vacio">
+    <strong>Todavía no hay inspecciones</strong>
+    Haz la primera para revisar un área punto por punto.
+    @if (auth.puedeEscribir()) {
+      <div><a class="boton boton--primario" routerLink="/inspecciones/nueva">Nueva inspección</a></div>
+    }
+  </div>
+} @else {
+  <ul class="inspecciones">
+    @for (i of inspecciones(); track i.id) {
+      <li>
+        <a class="inspeccion" [routerLink]="['/inspecciones', i.id]">
+          <span class="cumplimiento" [class]="'cumplimiento cumplimiento--' + nivelCumplimiento(i)">
+            <span class="cumplimiento__cifra">{{ i.cumplimiento }}&nbsp;%</span>
+            <span class="cumplimiento__texto">cumplimiento</span>
+          </span>
+          <span class="inspeccion__texto">
+            <span class="inspeccion__area">{{ i.area.nombre }}</span>
+            <span class="inspeccion__meta">{{ i.fecha | date: "d 'de' MMMM, HH:mm" }}, {{ i.inspector }}</span>
+          </span>
+          <span class="inspeccion__hallazgos" [class.inspeccion__hallazgos--cero]="i.hallazgos === 0">
+            {{ i.hallazgos === 0 ? 'Sin hallazgos' : i.hallazgos + (i.hallazgos === 1 ? ' hallazgo' : ' hallazgos') }}
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+}

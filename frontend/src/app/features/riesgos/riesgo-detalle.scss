@@ -1,0 +1,193 @@
+@use '../../../styles/tokens' as *;
+
+// ---------- Cabecera: título grande y la cifra del nivel ----------
+.cabeza {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $espacio-6;
+  align-items: end;
+  margin-bottom: $espacio-6;
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+.cabeza__descripcion {
+  margin: $espacio-3 0 $espacio-5;
+  max-width: 52ch;
+  color: var(--acero);
+  font-size: 1.3125rem;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+}
+
+.puntaje {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.puntaje__cifra {
+  font-size: clamp(5rem, 11vw, 8rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  animation: aparecer 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.puntaje__nivel {
+  margin-top: $espacio-2;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.puntaje__formula {
+  color: var(--acero);
+  font-size: 0.9375rem;
+}
+
+.puntaje--bajo {
+  color: var(--bajo);
+}
+
+.puntaje--medio {
+  color: var(--medio);
+}
+
+.puntaje--alto {
+  color: var(--alto);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+// ---------- Cuerpo ----------
+.detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+  gap: $espacio-5;
+  align-items: start;
+}
+
+.detalle__principal,
+.detalle__lateral {
+  display: grid;
+  gap: $espacio-5;
+}
+
+.seguimiento {
+  display: grid;
+  gap: $espacio-3;
+  justify-items: start;
+}
+
+.seguimiento__accion {
+  max-width: 60ch;
+  font-size: 1.0625rem;
+}
+
+.seguimiento__accion--vacia {
+  color: var(--acero);
+}
+
+// Datos como una lista de ajustes: etiqueta a la izquierda, valor a la derecha.
+.datos {
+  margin: $espacio-3 0 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: $espacio-4;
+    padding: $espacio-3 0;
+    border-top: 1px solid var(--regla-suave);
+  }
+
+  dt {
+    color: var(--acero);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  .datos__bloque {
+    display: grid;
+    gap: $espacio-1;
+
+    dd {
+      text-align: left;
+      font-weight: 400;
+    }
+  }
+}
+
+.detalle__foto {
+  aspect-ratio: 4 / 3;
+  border-radius: $radio-bloque;
+  overflow: hidden;
+  background: var(--papel);
+}
+
+.detalle__lateral .panel h2 {
+  margin-bottom: $espacio-4;
+}
+
+.impresion__cabecera {
+  margin-bottom: $espacio-4;
+  padding-bottom: $espacio-2;
+  border-bottom: 1px solid #000;
+  font-size: 0.875rem;
+}
+
+@include hasta-movil {
+  .cabeza {
+    grid-template-columns: 1fr;
+  }
+
+  .puntaje {
+    justify-items: start;
+    text-align: left;
+    grid-row: 1;
+  }
+
+  .detalle {
+    grid-template-columns: 1fr;
+  }
+}
+
+// En papel: dos columnas compactas.
+@media print {
+  .cabeza {
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: $espacio-4;
+  }
+
+  .puntaje {
+    grid-row: auto;
+    justify-items: end;
+    text-align: right;
+  }
+
+  .puntaje__cifra {
+    font-size: 4.5rem;
+  }
+
+  .detalle {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: $espacio-4;
+  }
+
+  .panel {
+    padding: $espacio-4;
+    border-radius: 0.75rem;
+  }
+}
