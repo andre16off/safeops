@@ -13,6 +13,7 @@ import com.safeops.api.repository.InspeccionRepository;
 import com.safeops.api.repository.RiesgoRepository;
 import com.safeops.api.repository.SeguimientoRepository;
 import com.safeops.api.service.ChecklistPlantilla;
+import com.safeops.api.service.RiesgoService;
 import com.safeops.api.service.TratamientoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,6 +86,7 @@ public class DemoInitializer implements ApplicationRunner {
     private final IncidenteRepository incidenteRepository;
     private final AreaRepository areaRepository;
     private final InspeccionRepository inspeccionRepository;
+    private final RiesgoService riesgoService;
 
     public DemoInitializer(
             RiesgoRepository riesgoRepository,
@@ -93,7 +95,8 @@ public class DemoInitializer implements ApplicationRunner {
             AccionPreventivaRepository preventivaRepository,
             IncidenteRepository incidenteRepository,
             AreaRepository areaRepository,
-            InspeccionRepository inspeccionRepository) {
+            InspeccionRepository inspeccionRepository,
+            RiesgoService riesgoService) {
         this.riesgoRepository = riesgoRepository;
         this.seguimientoRepository = seguimientoRepository;
         this.tratamientoService = tratamientoService;
@@ -101,6 +104,7 @@ public class DemoInitializer implements ApplicationRunner {
         this.incidenteRepository = incidenteRepository;
         this.areaRepository = areaRepository;
         this.inspeccionRepository = inspeccionRepository;
+        this.riesgoService = riesgoService;
     }
 
     // Acción preventiva de ejemplo: dias es el plazo desde hoy (negativo = ya vencida).
@@ -177,6 +181,7 @@ public class DemoInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         descargarImagenes();
+        sembrarBase();
 
         int cargados = 0;
         for (Riesgo riesgo : riesgoRepository.findAll()) {
@@ -207,6 +212,66 @@ public class DemoInitializer implements ApplicationRunner {
         } catch (RuntimeException e) {
             log.warn("Demo: no se completaron los datos de ejemplo: {}", e.getMessage());
         }
+    }
+
+    // Área de ejemplo con sus riesgos: peligro, descripción, probabilidad e impacto.
+    private record RiesgoBase(String peligro, String descripcion, int probabilidad, int impacto) {}
+
+    private record AreaBase(String nombre, String ubicacion, List<RiesgoBase> riesgos) {}
+
+    private static final List<AreaBase> BASE = List.of(
+            new AreaBase("Almacén de despacho", "Nave 1, muelle de carga", List.of(
+                    new RiesgoBase("Piso mojado",
+                            "Charcos en el pasillo del muelle por la limpieza y la lluvia; riesgo de caída del personal.", 3, 5),
+                    new RiesgoBase("Caída de objetos",
+                            "Cajas apiladas a más de 3 metros sin malla de contención en los estantes.", 4, 4),
+                    new RiesgoBase("Piso resbaladizo",
+                            "Rampa de acceso al muelle sin superficie antideslizante.", 3, 3))),
+            new AreaBase("Planta de producción", "Nave 2, línea de prensado", List.of(
+                    new RiesgoBase("Atrapamiento en prensa hidráulica",
+                            "La prensa opera sin guarda fija ni cortina de luz en la zona de carga.", 3, 5),
+                    new RiesgoBase("Ruido continuo de maquinaria",
+                            "Niveles de ruido sostenidos sobre el límite permitido durante todo el turno.", 4, 3),
+                    new RiesgoBase("Proyección de partículas",
+                            "El corte y esmerilado proyectan virutas metálicas hacia el operario.", 3, 4))),
+            new AreaBase("Taller de mantenimiento", "Edificio anexo, segundo nivel", List.of(
+                    new RiesgoBase("Trabajo en altura sin arnés",
+                            "Reparaciones en la estructura del techo sin línea de vida ni arnés.", 2, 5),
+                    new RiesgoBase("Contacto eléctrico en tableros",
+                            "Tableros con cables expuestos y sin bloqueo ni etiquetado durante el mantenimiento.", 2, 5),
+                    new RiesgoBase("Derrame de aceite lubricante",
+                            "Goteo de aceite bajo la máquina sin bandeja ni kit antiderrame.", 3, 2))));
+
+    // Si la base de datos está vacía (por ejemplo, en un servidor gratuito que se reinicia),
+    // crea las áreas y los riesgos de ejemplo; después el resto de la carga los completa.
+    // Si ya hay áreas registradas no hace nada.
+    private void sembrarBase() {
+        if (areaRepository.count() > 0) {
+            return;
+        }
+        LocalDateTime ahora = LocalDateTime.now();
+        int turno = 0;
+        for (AreaBase datos : BASE) {
+            Area area = new Area();
+            area.setNombre(datos.nombre());
+            area.setUbicacion(datos.ubicacion());
+            area = areaRepository.save(area);
+            for (RiesgoBase base : datos.riesgos()) {
+                Riesgo riesgo = new Riesgo();
+                riesgo.setPeligro(base.peligro());
+                riesgo.setDescripcion(base.descripcion());
+                riesgo.setProbabilidad(base.probabilidad());
+                riesgo.setImpacto(base.impacto());
+                riesgo.setNivel(riesgoService.calcularNivel(base.probabilidad(), base.impacto()));
+                riesgo.setArea(area);
+                riesgo.setReportadoPor("superadmin");
+                // Registrados hace unos días para que los incidentes y pasos queden en el pasado.
+                riesgo.setRegistradoEn(ahora.minusDays(6).minusHours(turno * 2L));
+                riesgoRepository.save(riesgo);
+                turno++;
+            }
+        }
+        log.info("Demo: se crearon {} áreas con sus riesgos de ejemplo", BASE.size());
     }
 
     // Responsables y plazos, acciones preventivas, incidentes e inspecciones de ejemplo.
