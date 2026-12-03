@@ -240,7 +240,28 @@ public class DemoInitializer implements ApplicationRunner {
                     new RiesgoBase("Contacto eléctrico en tableros",
                             "Tableros con cables expuestos y sin bloqueo ni etiquetado durante el mantenimiento.", 2, 5),
                     new RiesgoBase("Derrame de aceite lubricante",
-                            "Goteo de aceite bajo la máquina sin bandeja ni kit antiderrame.", 3, 2))));
+                            "Goteo de aceite bajo la máquina sin bandeja ni kit antiderrame.", 3, 2))),
+            new AreaBase("Laboratorio de control de calidad", "Edificio administrativo, primer piso", List.of(
+                    new RiesgoBase("Exposición a vapores de solventes",
+                            "Se manipulan solventes sin campana extractora y con los frascos abiertos.", 3, 4),
+                    new RiesgoBase("Corte con material de vidrio",
+                            "Vidrio roto en las mesas de trabajo, sin contenedor para desecharlo.", 3, 2),
+                    new RiesgoBase("Postura forzada en trabajo repetitivo",
+                            "Inspección de piezas por más de seis horas con silla y mesa sin ajustar.", 4, 2))),
+            new AreaBase("Sala de calderas", "Patio posterior, sala técnica", List.of(
+                    new RiesgoBase("Sobrepresión en la caldera",
+                            "La válvula de seguridad no tiene una calibración vigente registrada.", 2, 5),
+                    new RiesgoBase("Quemaduras por tuberías de vapor",
+                            "Tuberías de vapor sin aislamiento térmico al alcance del personal.", 3, 4),
+                    new RiesgoBase("Monóxido de carbono en la sala",
+                            "Ventilación insuficiente y sin detector de gases en la sala de calderas.", 2, 5))),
+            new AreaBase("Zona de carga y descarga", "Patio de maniobras, portón norte", List.of(
+                    new RiesgoBase("Atropello por camión en maniobra",
+                            "Peatones y camiones comparten la misma ruta, sin señalización ni vigía.", 3, 5),
+                    new RiesgoBase("Sobreesfuerzo al cargar sacos",
+                            "Carga manual de sacos de más de 25 kg sin ayudas mecánicas.", 4, 3),
+                    new RiesgoBase("Vuelco de montacargas",
+                            "El montacargas circula con la carga elevada por el desnivel del patio.", 2, 5))));
 
     // Si la base de datos está vacía (por ejemplo, en un servidor gratuito que se reinicia),
     // crea las áreas y los riesgos de ejemplo; después el resto de la carga los completa.
