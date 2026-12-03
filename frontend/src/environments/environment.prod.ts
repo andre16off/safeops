@@ -2,5 +2,5 @@
 // Cambia esta URL por la del back-end desplegado; debe terminar en /api.
 // Ejemplo: https://safeops-api.onrender.com/api
 export const environment = {
-  apiUrl: 'https://CAMBIAR-POR-LA-URL-DEL-BACKEND/api',
+  apiUrl: 'https://safeops-owti.onrender.com/api',
 };
